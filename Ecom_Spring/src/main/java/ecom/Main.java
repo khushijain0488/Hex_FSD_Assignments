@@ -8,6 +8,7 @@ import ecom.model.User;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import java.math.BigDecimal;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
@@ -16,33 +17,86 @@ public class Main {
                 new AnnotationConfigApplicationContext(AppConfig.class);
 
         CartController cartController = context.getBean(CartController.class);
+        Scanner sc = new Scanner(System.in);
 
-        // Create a User
-        User user = new User(1, "Alice", UserMembership.Normal);
+        int choice = -1;
 
-        // Create a CartItem with User injected
-        CartItem item = new CartItem(101, "Laptop", new BigDecimal("75000.00"), 1, user);
+        while (choice != 0) {
 
-        // 1. Add Item + User
-        cartController.addItemWithUser(user, item);
+            System.out.println("\n===== CART MENU =====");
+            System.out.println("1. Add Item + User");
+            System.out.println("2. Fetch All Items");
+            System.out.println("3. Fetch Items by Username");
+            System.out.println("4. Delete an Item");
+            System.out.println("0. Exit");
+            System.out.print("Enter your choice: ");
 
-        // Add another user + item
-        User user2 = new User(2, "Bob", UserMembership.Premium);
-        CartItem item2 = new CartItem(102, "Mouse", new BigDecimal("500.00"), 2, user2);
-        cartController.addItemWithUser(user2, item2);
+            choice = sc.nextInt();
+            sc.nextLine(); // consume newline
 
-        // 2. Fetch All Items
-        cartController.fetchAllItems();
+            switch (choice) {
 
-        // 3. Fetch Items by Username
-        cartController.fetchItemsByUsername("Alice");
+                case 1:
+                    System.out.print("Enter User ID: ");
+                    int userId = sc.nextInt();
+                    sc.nextLine();
 
-        // 4. Delete an Item
-        cartController.deleteItem(102);
+                    System.out.print("Enter User Name: ");
+                    String userName = sc.nextLine();
 
-        // Verify deletion
-        cartController.fetchAllItems();
+                    System.out.println("Select Membership: 1. Normal  2. Premium");
+                    int mem = sc.nextInt();
+                    sc.nextLine();
+                    UserMembership membership = (mem == 1) ? UserMembership.Normal : UserMembership.Premium;
 
+                    User user = new User(userId, userName, membership);
+
+                    System.out.print("Enter Item ID: ");
+                    int itemId = sc.nextInt();
+                    sc.nextLine();
+
+                    System.out.print("Enter Item Name: ");
+                    String itemName = sc.nextLine();
+
+                    System.out.print("Enter Price: ");
+                    BigDecimal price = sc.nextBigDecimal();
+                    sc.nextLine();
+
+                    System.out.print("Enter Quantity: ");
+                    int qty = sc.nextInt();
+                    sc.nextLine();
+
+                    CartItem item = new CartItem(itemId, itemName, price, qty, user);
+                    cartController.addItemWithUser(user, item);
+                    break;
+
+                case 2:
+                    cartController.fetchAllItems();
+                    break;
+
+                case 3:
+                    System.out.print("Enter Username to search: ");
+                    String name = sc.nextLine();
+                    cartController.fetchItemsByUsername(name);
+                    break;
+
+                case 4:
+                    System.out.print("Enter Item ID to delete: ");
+                    int deleteId = sc.nextInt();
+                    sc.nextLine();
+                    cartController.deleteItem(deleteId);
+                    break;
+
+                case 0:
+                    System.out.println("Exiting... Bye!");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice! Please enter 0-4.");
+            }
+        }
+
+        sc.close();
         context.close();
     }
 }
